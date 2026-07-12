@@ -1,7 +1,7 @@
 # Adaptive Engineering Orchestrator Design
 
 **Date:** 2026-07-12  
-**Status:** Revised after two adversarial reviews; pending focused verification
+**Status:** Adversarially verified; pending user review
 **Working skill name:** `orchestrating-engineering-work`
 
 ## Purpose
