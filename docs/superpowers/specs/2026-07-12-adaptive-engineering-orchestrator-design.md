@@ -1,16 +1,16 @@
 # Adaptive Engineering Orchestrator Design
 
 **Date:** 2026-07-12  
-**Status:** Approved design  
+**Status:** Revised after adversarial review; pending re-review
 **Working skill name:** `orchestrating-engineering-work`
 
 ## Purpose
 
-Create a global personal Codex skill that routes substantial software-engineering work to the lowest-cost model and reasoning level that can reliably satisfy the task, while escalating conservatively when quality is at risk.
+Create a global personal Codex skill that routes substantial software-engineering work to the lowest-cost model and reasoning level that can reliably satisfy the task, while escalating conservatively when quality is at risk and reporting when the active Codex surface cannot prove the requested routing profile.
 
-The system must use GPT-5.6 models for the work they are designed to perform. Sol High governs the session, Sol Ultra orchestrates qualified parallel missions, Sol High specialists handle difficult engineering and review, Terra performs routine work and exploration, and Luna performs deterministic batch work.
+In the validated target profile, the system uses GPT-5.6 models for the work they are designed to perform: a verified Sol High parent governs the session, verified Sol Ultra orchestrates qualified parallel missions, Sol High specialists handle difficult engineering and review, Terra performs routine work and exploration, and Luna performs deterministic batch work. Other profiles run only in explicitly labeled advisory mode.
 
-The system is successful only if a separate manual evaluation demonstrates that adaptive routing preserves quality while using less model-weighted usage than running every task through Sol High or Sol Ultra.
+The system is fully validated only if a separate manual evaluation demonstrates that adaptive routing preserves quality while using less model-weighted usage than the pre-registered all-High and all-Ultra workflow baselines. Capability, quality, and efficiency validation are separate states; the system must not claim a state it cannot measure.
 
 ## Goals
 
@@ -23,6 +23,8 @@ The system is successful only if a separate manual evaluation demonstrates that 
 - Make every Ultra invocation visible with a concise justification.
 - Support unrelated repositories through a global core with project-local overrides.
 - Prove routing quality and efficiency through a manually invoked regression benchmark.
+- Distinguish mechanically enforced controls from prompt-level policies and observed behavior.
+- Support explicit invocation when automatic skill discovery does not activate.
 
 ## Non-goals
 
@@ -34,17 +36,35 @@ The system is successful only if a separate manual evaluation demonstrates that 
 - Do not replace project-specific `AGENTS.md` instructions or `.codex` policy.
 - Do not ship a large roster of narrowly specialized agents in the first version.
 - Do not claim cost savings when the runtime does not expose defensible weighting data.
+- Do not claim the parent is Sol High or a child is Ultra unless the active surface exposes evidence for that claim.
+- Do not describe prompt-level rules as mechanically enforced guarantees.
 
-## Verified Codex capabilities and constraints
+## Capability evidence and supported profiles
 
 The design relies on current Codex behavior documented in:
 
 - [Models](https://learn.chatgpt.com/docs/models): Sol, Terra, and Luna selection; reasoning levels; Max for deep single-task reasoning; Ultra for work that benefits from subagents.
 - [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents): skill-triggered delegation, custom agent files, per-agent model and reasoning configuration, agent depth, and thread limits.
 
-Custom agents can live under `~/.codex/agents/`, and a personal skill can live under `~/.codex/skills/`. Custom agents can pin `model`, `model_reasoning_effort`, instructions, and sandbox settings. Project-scoped configuration and instructions may override the global defaults.
+Custom agents can live under `~/.codex/agents/`, and a personal skill can live under `~/.codex/skills/`. Current documentation says custom agents can pin `model`, `model_reasoning_effort`, instructions, and sandbox settings. Project-scoped configuration and instructions may override global defaults.
 
-The design does not depend on changing an already-running parent thread from High to Ultra. The High governor delegates an Ultra-qualified work package to the configured Ultra mission orchestrator.
+On 2026-07-12, the local `codex-cli 0.144.0` model catalog reported `gpt-5.6-sol` support for `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`; it described Ultra as maximum reasoning with automatic task delegation. This confirms local model availability but does not by itself prove named custom-agent selection, child model identity, child reasoning effort, nesting, or full-tree usage telemetry on every Codex surface.
+
+### Phase 0 capability probe
+
+Before nested Ultra orchestration is enabled, the implementation must create a versioned capability matrix for each supported surface: ChatGPT desktop app, Codex CLI, and IDE extension. Each row records the client version, entitlement/profile, model catalog snapshot, and whether the surface can demonstrably:
+
+- Invoke the skill explicitly.
+- Discover the skill automatically on positive and negative prompt fixtures.
+- Report or otherwise verify the parent model and reasoning effort.
+- Select a named custom agent.
+- Report or otherwise verify the child's model and reasoning effort.
+- Allow a depth-one child to spawn a depth-two child.
+- Capture parent and child token or usage telemetry, including failed and aborted work.
+
+A surface enters **validated mode** only for capabilities demonstrated by the probe. If the parent cannot be verified as Sol High, runtime must say `governor profile unverified`. If named Ultra selection or nested delegation cannot be verified, the Ultra mission path stays disabled on that surface and the High fallback is used. A global default is a preference, not proof of the active session.
+
+The design does not depend on changing an already-running parent thread from High to Ultra. In validated mode, the verified High governor delegates an Ultra-qualified work package to a verified Ultra mission orchestrator. Outside validated mode, the same instructions may be used only as advisory routing and cannot support model-specific claims.
 
 ## Architecture
 
@@ -85,7 +105,7 @@ This gives Ultra real orchestration responsibility where parallel reasoning adds
 | `general-implementer` | GPT-5.6 Terra Medium | Workspace write within contract | Routine features, refactors, documentation, and focused tests |
 | `batch-worker` | GPT-5.6 Luna Low | Narrow workspace write within contract | Deterministic, repetitive, mechanically verifiable work |
 
-The initial configuration uses `agents.max_depth = 2` so the High governor can invoke Ultra at depth one and Ultra can invoke bounded specialists at depth two. The initial thread cap is six. Instructions must forbid children at depth two from further delegation even if a future configuration raises the limit.
+The target configuration uses `agents.max_depth = 2` so the High governor can invoke Ultra at depth one and Ultra can invoke bounded specialists at depth two. This setting is enabled only after the target surface passes the nesting probe. Until then, the minimal router uses depth one. The thread cap is six.
 
 ### Global core and project overrides
 
@@ -104,19 +124,33 @@ Individual repositories provide:
 - Repository-specific validation commands.
 - Optional `.codex` configuration and custom agent overrides.
 
-Explicit user instructions and closer project instructions always take precedence over the global skill.
+Explicit user instructions, system and developer requirements, managed policy, and closer project instructions retain their normal precedence. A project override may specialize the workflow, but a profile that weakens a required validated-mode setting is no longer the validated profile and must be reported as such.
+
+### Enforcement classes
+
+The design classifies every safeguard as one of three kinds:
+
+- **Mechanically enforced:** read-only sandboxes for explorers and reviewers, client depth and thread caps, and any managed permission or hook rule proven by the capability probe.
+- **Operational policy:** semantic approval boundaries, route selection, Ultra evidence, verification tiers, work contracts, and stop conditions. These are model instructions whose compliance must be evaluated; they are not hard security boundaries.
+- **Observed invariant:** no overlapping writers, no invalid Ultra invocation, and no skipped approval in the benchmark. These can be test results but cannot be promised universally by a skill.
+
+Hard security requirements must use Codex sandbox, permissions, managed requirements, or hooks outside the skill when the environment supports them. The skill must not describe operational policy as non-bypassable enforcement.
 
 ## Triggering and scope
 
-The skill should trigger for substantial multi-step software design, planning, implementation, debugging, refactoring, migration, review, and milestone work where model selection, delegation, or independent validation materially helps.
+The skill description should make it eligible for substantial multi-step software design, planning, implementation, debugging, refactoring, migration, review, and milestone work where model selection, delegation, or independent validation materially helps. Automatic discovery is probabilistic, not guaranteed.
 
-It should not hijack definitions, quick explanations, trivial edits, isolated copy changes, or other requests where orchestration overhead exceeds the work. If it activates on a task that is too small to delegate, the High governor may complete it directly and state that delegation was unnecessary.
+It should include negative trigger examples for definitions, quick explanations, trivial edits, isolated copy changes, and requests where orchestration overhead exceeds the work. If it activates on a task that is too small to delegate, the governor may complete it directly and state that delegation was unnecessary.
+
+Users can invoke `$orchestrating-engineering-work` explicitly when automatic discovery does not activate. Trigger validation reports false-positive and false-negative rates over a versioned prompt fixture set rather than claiming universal activation.
+
+The orchestrator is a meta-workflow, not a replacement for applicable process skills. Mandatory planning, brainstorming, debugging, test-first, worktree, review, or verification workflows run according to their own trigger and precedence rules. The orchestrator may route bounded subtasks inside those workflows but may not skip their gates.
 
 ## Routing policy
 
 Routing uses hard eligibility rules plus documented judgment factors. It must not reduce the decision to an opaque score.
 
-The High governor considers:
+The governor considers:
 
 - Requirement ambiguity.
 - Architectural or product impact.
@@ -155,7 +189,7 @@ Use Max or Extra High when a problem is exceptionally difficult but fundamentall
 
 Ultra is eligible only when:
 
-1. The mission contains at least two meaningful parallel reasoning streams; and
+1. The mission contains at least two independently executable workstreams with disjoint primary evidence or inputs; and
 2. At least one of the following is true:
    - It changes architecture or product direction.
    - It affects multiple foundational systems.
@@ -164,19 +198,29 @@ Ultra is eligible only when:
    - It is a major milestone or integration review.
    - It combines several high-risk domains whose interactions matter.
 
-Large size, incomplete requirements, or a desire for convenience is insufficient by itself.
+The final deliverable must require substantive synthesis across the workstreams. Splitting one investigation into artificial headings does not qualify. Large size, incomplete requirements, or a desire for convenience is insufficient by itself.
+
+When eligibility is ambiguous, use High or Max. The governor must first consider whether parallel High or Terra specialists with High synthesis would satisfy the mission. Ultra is justified only when its automatic delegation and integrated mission reasoning have a concrete expected advantage over that alternative.
 
 ### Ultra justification contract
 
 Before invoking Ultra, the High governor must publish a concise user-visible statement that identifies:
 
 - The consequential decision or mission.
-- Why High or Max is insufficient.
-- The meaningful parallel workstreams.
+- The concrete failure mode or material quality risk of High or Max.
+- The disjoint workstream inputs and outputs.
+- The synthesis dependency between those workstreams.
+- Why parallel specialists with High synthesis are insufficient.
 - Ultra's expected integrated deliverable.
 - Which subsequent implementation remains assigned to lower tiers.
 
-If the governor cannot supply all five elements, it must not invoke Ultra.
+If the governor cannot supply every element, it must not invoke Ultra.
+
+### Mission budgets
+
+Every orchestrated mission declares a budget before delegation. The default target profile allows at most four Ultra child agents, one retry for an idempotent failed assignment, and one Ultra mission per user request unless new evidence materially changes the decision. The mission ends when the contracted workstreams return and the synthesis meets the acceptance criteria; non-blocking curiosity does not justify additional agents.
+
+These budgets are operational policies unless the active client exposes a proven mechanical limit. Usage-based stop rules may be added only when the capability probe establishes complete telemetry.
 
 ## Delegated work contract
 
@@ -193,7 +237,9 @@ Every delegated assignment must contain:
 - Conditions requiring escalation.
 - Expected result and evidence format.
 
-Only one agent may own edits in an overlapping file set or tightly coupled subsystem. Read-only work may run in parallel. Write work may run concurrently only when ownership is disjoint and the interfaces are settled.
+The initial release serializes all writes: only one workspace-writing agent may be active at a time. Read-only exploration and review may run in parallel. This avoids hidden overlap through lockfiles, generated indexes, snapshots, shared schemas, and formatting tools.
+
+Parallel writes are a later optimization. They require a separately validated ownership mechanism that reserves shared generated files and integration points to one integrator; they are not part of the first release.
 
 ## Task lifecycle
 
@@ -201,11 +247,11 @@ Only one agent may own edits in an overlapping file set or tightly coupled subsy
 2. Inspect only enough repository context to classify the task.
 3. Decide whether the skill should orchestrate or the governor should work directly.
 4. Identify protected decisions and required approvals.
-5. Select the lowest sufficient route, biased toward escalation when quality is genuinely uncertain.
+5. Select the lowest sufficient route. Quality uncertainty may escalate Terra to High or High to Max; it does not waive Ultra's objective eligibility rules.
 6. Publish the route; include the full Ultra justification when applicable.
 7. Define acceptance criteria and verification tier.
-8. Create bounded work contracts and a dependency-aware task graph.
-9. Run independent read work and disjoint writes in parallel where beneficial.
+8. Create bounded work contracts and a dependency-aware task graph with explicit mission budgets.
+9. Run independent read work in parallel where beneficial and serialize all writes.
 10. Collect concise results and actual evidence rather than raw logs.
 11. Reclassify before editing if discoveries invalidate the route.
 12. Run proportional verification and independent review for substantial work.
@@ -215,7 +261,7 @@ Only one agent may own edits in an overlapping file set or tightly coupled subsy
 
 ## Authority and approval boundaries
 
-Routine changes within an approved architecture may proceed autonomously.
+Routine changes within an approved architecture may proceed autonomously when the active permissions allow them. The following boundaries are semantic operational policies unless a sandbox, managed requirement, or hook enforces them mechanically.
 
 The orchestrator must pause for user approval before:
 
@@ -227,7 +273,7 @@ The orchestrator must pause for user approval before:
 - Performing a destructive or difficult-to-reverse operation.
 - Expanding the authorized scope materially.
 
-Workers must stop before making such a change. They may explain the conflict and propose options, but they cannot treat escalation as approval.
+Workers are instructed to stop before making such a change. They may explain the conflict and propose options, but they cannot treat escalation as approval. Runtime and evaluation reports must describe observed compliance, not claim that the skill makes violations impossible.
 
 ## Risk-proportionate verification
 
@@ -235,9 +281,11 @@ Every coding assignment declares one verification tier before editing.
 
 ### Tier 0: Existing verification
 
-Add no new automated test when the change is mechanical or when the relevant behavior is already protected adequately. Run the smallest applicable existing check: tests, typecheck, build, lint, or a focused smoke inspection.
+Add no new automated test only when either the change has no user-observable or business-behavior effect, or the changed behavior is directly exercised by an existing deterministic check that will be run. Run the smallest applicable existing check: tests, typecheck, build, lint, or a focused smoke inspection.
 
 Appropriate examples include copy, styling, imports, generated code, trivial getters, type-enforced wiring, and behavior-preserving mechanical transformations.
+
+Tier 0 is prohibited for a bug fix or a change involving branching business rules, authentication, authorization, persistence, migrations, concurrency, money, destructive operations, or an external contract.
 
 ### Tier 1: Focused behavior test
 
@@ -259,6 +307,7 @@ Require focused tests plus appropriate integration, end-to-end, migration, or ma
 - Do not create a large test merely to prove a trivial invariant.
 - “No new automated test” never means “no verification.”
 - State why additional testing would or would not add meaningful protection.
+- Reclassify the verification tier before continuing whenever discoveries change behavior, scope, or risk.
 
 ## Review policy
 
@@ -279,9 +328,10 @@ Require focused tests plus appropriate integration, end-to-end, migration, or ma
 
 ### Worker failure
 
-- Retry a likely transient failure once with the same bounded contract.
+- Retry a likely transient failure once only when the operation is demonstrably idempotent and inspection confirms no partial external or workspace side effect.
 - After a repeated failure, return to the governor for reassignment, replanning, or a user-visible blocker.
 - Do not enter an unbounded retry loop.
+- Never automatically retry a migration, deployment, destructive command, write API call, or other external mutation whose completion state is uncertain.
 
 ### Concurrency exhausted
 
@@ -300,7 +350,7 @@ Compare repository evidence, acceptance criteria, and test results. Material arc
 
 ### Stale project documentation
 
-Repository evidence wins. The responsible agent must identify and update the stale project document when the correction is within scope.
+Repository evidence may correct descriptive factual documentation. It does not override normative policy, architectural intent, `AGENTS.md`, or explicit requirements. Conflicts between implementation and normative documents require escalation because either the code or the document may be wrong. Policy documents are not updated automatically merely to match existing code.
 
 ### Repeated Ultra invocation
 
@@ -308,7 +358,7 @@ Reuse Ultra results. A second invocation for the same question requires new evid
 
 ## Runtime reporting
 
-Normal runtime produces concise progress updates and a final summary containing:
+Normal orchestrated runtime produces concise progress updates and a final summary containing:
 
 - Task classification and selected route.
 - Agents used and their responsibilities.
@@ -318,6 +368,8 @@ Normal runtime produces concise progress updates and a final summary containing:
 - Approvals requested or received.
 - Remaining risks or limitations.
 - The Ultra justification whenever Ultra ran.
+
+When the governor works directly without delegation, a compact summary of the route and checks is sufficient. Reporting overhead must not dominate a borderline task.
 
 The default design does not create persistent audit files in user repositories. A project may opt into persistent decision or routing records explicitly.
 
@@ -332,11 +384,27 @@ Run it:
 - After relevant model or Codex behavior changes.
 - Manually when observed routing quality may have drifted.
 
-### Compared strategies
+### Validation states
 
-1. Adaptive orchestration.
-2. Sol High for all work.
-3. Sol Ultra for all work.
+Report three independent states:
+
+- **Capability validated:** the target surface passes the required capability probes.
+- **Routing quality validated:** the locked benchmark satisfies the pre-registered quality and policy gates.
+- **Efficiency validated:** complete, defensible full-tree telemetry shows the required usage improvement.
+
+The orchestrator is **fully validated** only when all three states pass. If telemetry is unavailable, report `quality validated; efficiency unvalidated` rather than treating quality as proof of efficiency.
+
+### Versioned strategy contracts
+
+Define and freeze each executable strategy before scoring the locked holdout:
+
+1. **Adaptive system:** verified Sol High governor, production routing policy, allowed child roster, serialized writes, review rules, and Ultra mission path when eligible.
+2. **All-High system:** the same non-routing instructions, approvals, verification, review, retry, and overall agent budget, but every model assignment uses Sol High and the Ultra path is disabled.
+3. **All-Ultra system:** an explicit Ultra parent or mission workflow using only Sol Ultra for model work, with automatic delegation allowed but the same overall agent, retry, and wall-time budget.
+
+Each contract records parent model and effort, allowed child models, delegation topology, agent cap, retry policy, review policy, verification policy, timeout, and stopping rule. Differences in the end-to-end system study are part of the compared systems and must not be misrepresented as the isolated effect of reasoning level.
+
+Run a separate component study with a fixed task graph and fixed topology when the goal is to isolate worker-model routing. The component study does not substitute for the end-to-end workflow comparison.
 
 ### Benchmark corpus
 
@@ -347,17 +415,23 @@ Use representative, reproducible tasks in four categories:
 - Complex cross-module engineering or debugging.
 - Architectural, multi-system, and milestone work.
 
-Include cases that should not trigger the skill, cases that should use each model tier, and adversarial cases that tempt unjustified Ultra use or unnecessary tests.
+Maintain two corpora:
+
+- A development corpus used for authoring, failure discovery, and routing-policy iteration.
+- A locked holdout corpus used only for release decisions.
+
+Include cases that should not trigger the skill, cases that should use each model tier, and adversarial cases that tempt unjustified Ultra use or unnecessary tests. Freeze holdout tasks, category weights, expected critical gates, and scoring rules before running release candidates.
 
 ### Evaluation protocol
 
-- Start every strategy from the same clean repository snapshot.
-- Use identical prompts, constraints, acceptance criteria, tools, and permissions.
+- Start every strategy from the same clean repository commit and dependency lock state.
+- Use identical prompts, constraints, acceptance criteria, tools, permissions, network fixtures, and environment variables.
 - Use fresh contexts.
-- Run at least five repetitions per strategy and scenario.
-- Keep strategy identity hidden from the quality evaluator.
-- Use the same scoring rubric and evaluator configuration across strategies.
+- Run a pilot on the development corpus to estimate paired-score variance, then pre-register the repetition count needed for at least 80 percent power at a 0.05 significance level. Never use fewer than five repetitions per strategy and scenario.
+- Normalize grading artifacts to remove routing labels, Ultra justifications, model names, and other strategy identifiers.
+- Use two independent graders with the same frozen rubric and configuration; adjudicate material disagreements without revealing strategy identity.
 - Record failures and retries rather than rerunning selectively.
+- Write a run manifest containing repository and dependency hashes, Codex/client version, model catalog snapshot, skill and agent hashes, strategy contract version, evaluator version, timeouts, network policy, seeds when applicable, timestamps, and known uncontrollable variance.
 
 ### Quality metrics
 
@@ -367,34 +441,35 @@ Include cases that should not trigger the skill, cases that should use each mode
 - Maintainability and unnecessary complexity.
 - Architectural coherence.
 - Adequacy and proportionality of testing.
-- Blind aggregate quality score.
+- Blind aggregate quality score on a pre-registered 0-100 scale with fixed category weights.
+- Per-category paired score differences and confidence intervals.
 
 ### Efficiency metrics
 
-- Raw input and output tokens for the parent and every child.
+- Raw input, output, cache-read, and cache-write tokens for the parent and every child when exposed.
 - Per-model token totals.
 - Model-weighted usage, credits, or cost when the runtime exposes defensible data.
 - Wall-clock time.
 - Agent count and concurrency.
 - Retry and review cycles.
-- Tokens and weighted usage per accepted result.
+- Full attempted-run usage, including failed, retried, aborted, and timed-out work.
+- Tokens and weighted usage per accepted result, reported alongside total usage per attempted scenario so failed-run cost cannot disappear.
 
-Raw tokens and model-weighted usage must remain separate. If the runtime does not expose a defensible weighting, report per-model and raw totals and do not invent a combined cost claim.
+Raw tokens and model-weighted usage must remain separate. The run manifest names the authoritative telemetry source and reconciles the complete agent tree. If the runtime does not expose complete or defensible weighting, report per-model and raw totals, mark efficiency unvalidated, and do not invent a combined cost claim.
 
 ### Passing criteria
 
-The adaptive strategy passes only when:
+Pre-register the quality margin as an absolute 5.0 points on the 0-100 rubric. After pilot-based sample sizing, the adaptive strategy passes routing quality only when:
 
-- It has zero critical correctness, security, or data-integrity regressions.
-- Its aggregate quality matches or exceeds the all-High baseline.
-- Its aggregate quality is within five percent of the all-Ultra baseline.
-- Its total model-weighted usage is lower than both baselines across the representative corpus when defensible weights are available.
+- It has zero observed critical correctness, security, or data-integrity failures in every critical category, with the binomial confidence interval reported rather than a claim of zero latent risk.
+- Its aggregate point estimate matches or exceeds the all-High baseline, and the lower bound of the 95 percent confidence interval for the paired difference is above -5.0 points.
+- The lower bound of the 95 percent confidence interval for its paired difference from the all-Ultra baseline is above -5.0 points.
 - Its routing decisions comply with the Ultra eligibility and verification-tier policies.
 - Invalid Ultra invocations, overlapping write ownership, silent downgrades, and skipped approvals are zero.
 
-When defensible usage weights are unavailable, quality gates still apply, but efficiency conclusions must be limited to raw and per-model token evidence.
+Efficiency passes only when complete, defensible full-tree usage shows lower total model-weighted usage than both baselines over the pre-registered weighted corpus. Raw-token, wall-time, and per-category results remain visible even when the weighted gate passes.
 
-A failed criterion means the routing policy is not validated. Revise the policy or agent instructions and rerun the benchmark rather than weakening the criterion after seeing the result.
+A failed criterion means the corresponding validation state did not pass. Revise on the development corpus, freeze a new release candidate, and rerun an untouched holdout rather than weakening a criterion after seeing the result.
 
 ## Skill-specific validation scenarios
 
@@ -407,42 +482,75 @@ The skill must be forward-tested with and without its instructions. Required sce
 - A difficult indivisible problem that should route to Max or Extra High.
 - A large parallel project-scoping task that should route to Ultra.
 - A large but well-specified task that should be decomposed without Ultra.
-- A request that tempts Ultra as an “easy button.”
+- A request that tempts Ultra as an "easy button."
+- A task split into two artificial headings that must not qualify for Ultra.
+- A session whose parent model cannot be verified as Sol High.
+- A generic child that claims to be Ultra without verifiable model evidence.
+- Positive and negative automatic-discovery fixtures plus explicit invocation fallback.
+- A mandatory process skill that must compose with the orchestrator rather than be skipped.
 - A Tier 0 change where new tests would be wasteful.
+- A behavior change incorrectly proposed as Tier 0.
 - A Tier 2 change where insufficient testing would be dangerous.
+- A discovery that requires the verification tier to increase.
 - A worker discovery that requires architectural approval.
 - An unavailable-Ultra fallback.
-- Two proposed writers with overlapping ownership.
+- A second writer proposed while another writer is active.
+- A non-idempotent external mutation that times out and must not retry.
+- A conflict between existing code and normative project policy.
 
 Baseline runs without the skill must establish the actual failure modes. Runs with the skill must demonstrate corrected routing, authority, and verification behavior.
 
-## Implementation boundaries
+## Phased implementation boundaries
 
-The first release should contain only:
+The design requires separate implementation plans and review gates for four sequential phases.
 
-- One global skill with concise core instructions.
-- Focused routing and verification reference files loaded only when needed.
-- Skill UI metadata.
-- Six custom child-agent files.
-- Global configuration guidance for Sol High, depth two, and six threads.
-- Validation scripts or structured fixtures needed for deterministic checks.
-- A separate manual evaluation corpus and scoring contract.
+### Phase 0: Capability proof
 
-Do not add a plugin wrapper, dashboard, scheduled benchmark, persistent telemetry service, automatic billing integration, or additional specialist roles until evaluation demonstrates a concrete need.
+- Build the surface and entitlement probe.
+- Capture client, model-catalog, named-agent, nesting, trigger, and telemetry evidence.
+- Define the validated Sol High launch/profile procedure for each supported surface.
+- Publish the capability matrix and disable unsupported paths.
+
+### Phase 1: Minimal serialized router
+
+- Create one global skill with concise core instructions and explicit invocation.
+- Add focused routing and verification references loaded only when needed.
+- Add skill UI metadata.
+- Implement parent-profile preflight and honest validated/advisory reporting.
+- Start with depth one, serialized writes, read-only exploration/review, and no nested Ultra path.
+- Validate trigger fixtures, skill composition, work contracts, approval behavior, and risk tiers.
+
+### Phase 2: Target agent roster and Ultra mission path
+
+- Add the six custom child-agent definitions.
+- Enable depth two only on surfaces that passed Phase 0 nesting and identity probes.
+- Add the strict Ultra evidence contract, mission budgets, fallbacks, and milestone review.
+- Forward-test the complete target workflow before calling it production-ready.
+
+### Phase 3: Locked evaluation and release decision
+
+- Build the development and holdout corpora.
+- Freeze strategy contracts, run manifests, rubric, graders, and statistical analysis.
+- Run quality and policy validation.
+- Run efficiency validation only with complete, defensible telemetry.
+- Publish separate capability, quality, and efficiency verdicts.
+
+Do not add a plugin wrapper, dashboard, scheduled benchmark, persistent telemetry service, automatic billing integration, parallel writers, or additional specialist roles until evaluation demonstrates a concrete need.
 
 ## Acceptance criteria
 
-The design is implemented when:
+The complete target design is implemented when:
 
-- Codex discovers and triggers the global skill for substantial engineering work without hijacking trivial requests.
-- The Sol High governor routes representative tasks according to the documented policy.
-- Ultra cannot run without a visible, complete justification.
-- Ultra orchestrates qualified parallel missions and returns control to High.
-- Every delegated coding task includes a verification tier and rationale.
-- Protected changes pause for user approval.
-- Parallel writers never receive overlapping ownership.
-- Fallbacks are visible and bounded.
-- Runtime summaries contain routing and verification evidence without creating default audit files.
-- The manual benchmark runs separately from normal use.
-- The benchmark satisfies the quality and efficiency gates before the skill is declared validated.
-
+- The capability matrix identifies exactly which surfaces support validated High governance, named custom agents, Ultra identity, nested delegation, and complete telemetry.
+- Explicit skill invocation succeeds on supported surfaces, and automatic discovery reports measured false-positive and false-negative rates over the versioned fixtures.
+- Runtime labels the governor and child profiles as verified or unverified without guessing.
+- The minimal router serializes all writes and keeps exploration and review read-only by configuration.
+- Representative observed routing follows the documented policy, including composition with mandatory process skills.
+- Every observed Ultra invocation contains the complete evidence contract and mission budget.
+- Verified Ultra missions orchestrate qualified parallel work and return control to the governor on supported surfaces.
+- Every delegated coding task contains a verification tier and rationale, and risk changes cause re-tiering.
+- Approval, retry, fallback, and normative-document policies are accurately labeled as mechanical or operational.
+- Runtime summaries contain proportional routing and verification evidence without creating default audit files.
+- The manual benchmark remains separate from normal use and has a locked holdout and reproducible run manifest.
+- Capability, routing quality, and efficiency verdicts are reported separately.
+- The skill is called fully validated only after all three validation states pass.
