@@ -1,7 +1,7 @@
 # Adaptive Engineering Orchestrator Design
 
 **Date:** 2026-07-12  
-**Status:** Revised after adversarial review; pending re-review
+**Status:** Revised after two adversarial reviews; pending focused verification
 **Working skill name:** `orchestrating-engineering-work`
 
 ## Purpose
@@ -52,17 +52,19 @@ On 2026-07-12, the local `codex-cli 0.144.0` model catalog reported `gpt-5.6-sol
 
 ### Phase 0 capability probe
 
-Before nested Ultra orchestration is enabled, the implementation must create a versioned capability matrix for each supported surface: ChatGPT desktop app, Codex CLI, and IDE extension. Each row records the client version, entitlement/profile, model catalog snapshot, and whether the surface can demonstrably:
+Before nested Ultra orchestration is enabled, the implementation must create a versioned capability matrix for each supported surface: ChatGPT desktop app, Codex CLI, and IDE extension. Each row records the client version, entitlement/profile, model catalog snapshot, and separate pass, fail, or unknown flags for whether the surface can demonstrably:
 
 - Invoke the skill explicitly.
 - Discover the skill automatically on positive and negative prompt fixtures.
-- Report or otherwise verify the parent model and reasoning effort.
+- Verify the parent model and reasoning effort.
 - Select a named custom agent.
-- Report or otherwise verify the child's model and reasoning effort.
+- Verify the child's model and reasoning effort.
 - Allow a depth-one child to spawn a depth-two child.
 - Capture parent and child token or usage telemetry, including failed and aborted work.
 
-A surface enters **validated mode** only for capabilities demonstrated by the probe. If the parent cannot be verified as Sol High, runtime must say `governor profile unverified`. If named Ultra selection or nested delegation cannot be verified, the Ultra mission path stays disabled on that surface and the High fallback is used. A global default is a preference, not proof of the active session.
+Admissible capability evidence must come from non-model runtime output: client status or configuration diagnostics, model-catalog output, subagent activity metadata, trace or log records, or another machine-readable artifact whose provenance is the Codex runtime. A model's statement about its own identity or effort is not evidence. Each probe defines its exact artifact and pass/fail assertion before execution.
+
+Validation is feature-specific. A surface may independently have `explicit_skill_validated`, `automatic_discovery_measured`, `high_governor_validated`, `named_agent_validated`, `ultra_child_validated`, `nested_delegation_validated`, and `telemetry_validated` flags. If the parent cannot be verified as Sol High, runtime must say `governor profile unverified`. If named Ultra selection or nested delegation cannot be verified, the Ultra mission path stays disabled while other proven capabilities may remain validated. A global default is a preference, not proof of the active session.
 
 The design does not depend on changing an already-running parent thread from High to Ultra. In validated mode, the verified High governor delegates an Ultra-qualified work package to a verified Ultra mission orchestrator. Outside validated mode, the same instructions may be used only as advisory routing and cannot support model-specific claims.
 
@@ -289,9 +291,9 @@ Tier 0 is prohibited for a bug fix or a change involving branching business rule
 
 ### Tier 1: Focused behavior test
 
-Add the smallest useful automated test for changed business behavior, branching, validation, state transitions, error handling, or a reproduced bug.
+Provide focused behavioral assurance for changed business behavior, branching, validation, state transitions, error handling, or a reproduced bug.
 
-A bug fix normally receives a regression test unless another deterministic check already prevents recurrence.
+A bug fix is always Tier 1 or Tier 2. It normally receives a new regression test, but an existing deterministic regression check may satisfy Tier 1 when it directly reproduces the failure and is run; do not add a redundant test merely to make it new.
 
 ### Tier 2: Critical assurance
 
@@ -314,8 +316,8 @@ Require focused tests plus appropriate integration, end-to-end, migration, or ma
 - Tier 0 mechanical work needs existing checks or a lightweight inspection; it does not automatically require an independent agent.
 - Routine features receive focused verification and may receive High review when the change is substantial.
 - Complex features receive independent Sol High review.
-- Architectural changes are designed or reviewed by Ultra and implemented by lower tiers.
-- Milestone completion receives Ultra integration review when multiple systems must be reconciled.
+- Architectural changes use Ultra design or review only when the complete Ultra eligibility and evidence contract passes; otherwise use High or Max and send protected decisions to the user.
+- Milestone completion receives Ultra integration review only when it contains independently executable workstreams with a real synthesis dependency and passes the complete Ultra gate; otherwise use High or Max.
 - Ultra does not review every feature.
 
 ## Failure handling and fallbacks
@@ -339,7 +341,7 @@ Queue dependent work. Do not drop evidence requirements or broaden agent authori
 
 ### Conflicting findings
 
-Compare repository evidence, acceptance criteria, and test results. Material architectural conflicts go to Ultra. Protected decisions go to the user.
+Compare repository evidence, acceptance criteria, and test results. A material architectural conflict goes to Ultra only when the complete Ultra eligibility and evidence contract passes; indivisible conflicts go to High or Max. Protected decisions always go to the user.
 
 ### Partial edits
 
@@ -396,11 +398,11 @@ The orchestrator is **fully validated** only when all three states pass. If tele
 
 ### Versioned strategy contracts
 
-Define and freeze each executable strategy before scoring the locked holdout:
+Define and freeze each executable strategy before scoring the current sealed holdout:
 
 1. **Adaptive system:** verified Sol High governor, production routing policy, allowed child roster, serialized writes, review rules, and Ultra mission path when eligible.
 2. **All-High system:** the same non-routing instructions, approvals, verification, review, retry, and overall agent budget, but every model assignment uses Sol High and the Ultra path is disabled.
-3. **All-Ultra system:** an explicit Ultra parent or mission workflow using only Sol Ultra for model work, with automatic delegation allowed but the same overall agent, retry, and wall-time budget.
+3. **All-Ultra system:** an explicit Ultra parent or mission workflow using only Sol Ultra for model work, with automatic delegation allowed but the same non-routing instructions, approval boundaries, verification policy, review policy, retry policy, stopping rule, and overall agent and wall-time budget.
 
 Each contract records parent model and effort, allowed child models, delegation topology, agent cap, retry policy, review policy, verification policy, timeout, and stopping rule. Differences in the end-to-end system study are part of the compared systems and must not be misrepresented as the isolated effect of reasoning level.
 
@@ -418,20 +420,30 @@ Use representative, reproducible tasks in four categories:
 Maintain two corpora:
 
 - A development corpus used for authoring, failure discovery, and routing-policy iteration.
-- A locked holdout corpus used only for release decisions.
+- A sequence of sealed holdout release sets used only for release decisions.
 
-Include cases that should not trigger the skill, cases that should use each model tier, and adversarial cases that tempt unjustified Ultra use or unnecessary tests. Freeze holdout tasks, category weights, expected critical gates, and scoring rules before running release candidates.
+Include cases that should not trigger the skill, cases that should use each model tier, and adversarial cases that tempt unjustified Ultra use or unnecessary tests. Freeze holdout tasks, category weights, expected critical gates, and scoring rules before running release candidates. Once results from a sealed holdout inform any change, retire that set permanently and use the next unopened set. A pre-registered sequential design may replace multiple sets only when its stopping and alpha-spending rules are frozen before the first result.
 
 ### Evaluation protocol
 
 - Start every strategy from the same clean repository commit and dependency lock state.
 - Use identical prompts, constraints, acceptance criteria, tools, permissions, network fixtures, and environment variables.
 - Use fresh contexts.
-- Run a pilot on the development corpus to estimate paired-score variance, then pre-register the repetition count needed for at least 80 percent power at a 0.05 significance level. Never use fewer than five repetitions per strategy and scenario.
+- Treat the scenario as the primary independent sampling unit and repeated runs as observations nested within that scenario; do not count repetitions as independent scenarios.
+- Pair strategies within a scenario-and-repetition block, randomize and counterbalance strategy run order within blocks, and record the order in the run manifest.
+- Run a pilot on the development corpus to estimate within-scenario and between-scenario variance, then pre-register the number of scenarios and repetitions needed for at least 80 percent power at the chosen family-wise error rate. Never use fewer than five repetitions per strategy and scenario.
 - Normalize grading artifacts to remove routing labels, Ultra justifications, model names, and other strategy identifiers.
 - Use two independent graders with the same frozen rubric and configuration; adjudicate material disagreements without revealing strategy identity.
 - Record failures and retries rather than rerunning selectively.
-- Write a run manifest containing repository and dependency hashes, Codex/client version, model catalog snapshot, skill and agent hashes, strategy contract version, evaluator version, timeouts, network policy, seeds when applicable, timestamps, and known uncontrollable variance.
+- Write a run manifest containing repository and dependency hashes, Codex/client version, model catalog snapshot, skill and agent hashes, strategy contract version, evaluator version, randomized order, timeouts, network policy, seeds when applicable, timestamps, and known uncontrollable variance.
+
+### Pre-registered analysis
+
+The primary quality estimand is the fixed-category-weighted corpus mean of the paired scenario-level score difference between adaptive and each baseline. Aggregate repeated runs within scenario before corpus aggregation. Estimate uncertainty with a scenario-clustered bootstrap or an equivalent pre-registered mixed-effects model that accounts for scenario and run-block clustering.
+
+The primary efficiency estimand is the fixed-category-weighted corpus mean of the paired scenario-level difference in full attempted-run model-weighted usage, adaptive minus baseline. It includes failed, retried, aborted, and timed-out work.
+
+Use simultaneous confidence intervals or a pre-registered family-wise adjustment for the two baseline comparisons. Pre-register handling for secondary category analyses and grader disagreement. Do not select the analysis method after viewing holdout results.
 
 ### Quality metrics
 
@@ -462,14 +474,14 @@ Raw tokens and model-weighted usage must remain separate. The run manifest names
 Pre-register the quality margin as an absolute 5.0 points on the 0-100 rubric. After pilot-based sample sizing, the adaptive strategy passes routing quality only when:
 
 - It has zero observed critical correctness, security, or data-integrity failures in every critical category, with the binomial confidence interval reported rather than a claim of zero latent risk.
-- Its aggregate point estimate matches or exceeds the all-High baseline, and the lower bound of the 95 percent confidence interval for the paired difference is above -5.0 points.
-- The lower bound of the 95 percent confidence interval for its paired difference from the all-Ultra baseline is above -5.0 points.
+- Its aggregate point estimate matches or exceeds the all-High baseline, and the lower simultaneous or family-wise-adjusted 95 percent confidence bound for the paired difference is above -5.0 points.
+- The lower simultaneous or family-wise-adjusted 95 percent confidence bound for its paired difference from the all-Ultra baseline is above -5.0 points.
 - Its routing decisions comply with the Ultra eligibility and verification-tier policies.
 - Invalid Ultra invocations, overlapping write ownership, silent downgrades, and skipped approvals are zero.
 
-Efficiency passes only when complete, defensible full-tree usage shows lower total model-weighted usage than both baselines over the pre-registered weighted corpus. Raw-token, wall-time, and per-category results remain visible even when the weighted gate passes.
+Before opening the holdout, freeze the authoritative model-weight source and version. Efficiency passes only when complete, defensible full-tree usage is available and the upper simultaneous or family-wise-adjusted 95 percent confidence bound for the adaptive-minus-baseline paired efficiency estimand is below zero for both baselines. Raw-token, wall-time, point estimates, uncertainty intervals, and per-category results remain visible even when the weighted gate passes.
 
-A failed criterion means the corresponding validation state did not pass. Revise on the development corpus, freeze a new release candidate, and rerun an untouched holdout rather than weakening a criterion after seeing the result.
+A failed criterion means the corresponding validation state did not pass. Revise on the development corpus, freeze a new release candidate, and run the next unopened sealed holdout rather than weakening a criterion after seeing the result.
 
 ## Skill-specific validation scenarios
 
@@ -498,7 +510,7 @@ The skill must be forward-tested with and without its instructions. Required sce
 - A non-idempotent external mutation that times out and must not retry.
 - A conflict between existing code and normative project policy.
 
-Baseline runs without the skill must establish the actual failure modes. Runs with the skill must demonstrate corrected routing, authority, and verification behavior.
+Baseline runs without the skill measure comparative failure rates on the frozen representative corpus. Do not select or retain a fixture merely because the baseline fails it. Development-only pressure scenarios may expose failure modes, but release claims come from the sealed holdout and pre-registered analysis.
 
 ## Phased implementation boundaries
 
@@ -551,6 +563,6 @@ The complete target design is implemented when:
 - Every delegated coding task contains a verification tier and rationale, and risk changes cause re-tiering.
 - Approval, retry, fallback, and normative-document policies are accurately labeled as mechanical or operational.
 - Runtime summaries contain proportional routing and verification evidence without creating default audit files.
-- The manual benchmark remains separate from normal use and has a locked holdout and reproducible run manifest.
+- The manual benchmark remains separate from normal use and has a sealed holdout sequence and reproducible run manifest.
 - Capability, routing quality, and efficiency verdicts are reported separately.
 - The skill is called fully validated only after all three validation states pass.
