@@ -1,7 +1,7 @@
 # Adaptive Engineering Orchestrator Design
 
 **Date:** 2026-07-12  
-**Status:** Adversarially verified; pending user review
+**Status:** Retained as long-term design source; first-pass implementation is defined by `2026-07-12-orchestrating-engineering-work-v1-design.md`
 **Working skill name:** `orchestrating-engineering-work`
 
 ## Purpose

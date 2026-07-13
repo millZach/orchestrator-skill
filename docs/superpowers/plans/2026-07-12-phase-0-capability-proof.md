@@ -1,5 +1,7 @@
 # Phase 0 Capability Proof Implementation Plan
 
+> **Archived on 2026-07-12.** This plan and its implementation are preserved for possible future use but are not prerequisites for the first-pass skill. Active work follows `docs/superpowers/specs/2026-07-12-orchestrating-engineering-work-v1-design.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build and run a standard-library capability probe that proves which Codex surfaces can support verified High governance, named agents, Ultra identity, nested delegation, skill activation, and complete usage telemetry without trusting model self-report.
