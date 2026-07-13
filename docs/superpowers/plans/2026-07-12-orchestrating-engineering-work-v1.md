@@ -491,11 +491,11 @@ print('6 agent configs valid')
 tomllib.loads(pathlib.Path('.codex/config.toml').read_text(encoding='utf-8'))
 print('project config valid')
 '@ | python -
-codex --strict-config features list
+codex features list
 git diff --check
 ```
 
-Expected: `6 agent configs valid`, `project config valid`, the Codex feature list with no strict-config error, and no diff-check output. This structural check is sufficient; do not create agent-config unit tests.
+Expected: `6 agent configs valid`, `project config valid`, the Codex feature list with no configuration-load error, and no diff-check output. This structural check is sufficient; do not create agent-config unit tests. Codex CLI 0.144.0 does not support combining `--strict-config` with `features list`, so the normal feature-list command is the bounded config-load check.
 
 - [ ] **Step 5: Commit the agent roster**
 
@@ -626,10 +626,10 @@ loaded = {tomllib.loads((root / f'{name}.toml').read_text(encoding='utf-8'))['na
 assert loaded == names, loaded
 print('6 installed agents valid')
 '@ | python -
-codex --strict-config features list
+codex features list
 ```
 
-Expected: `Skill is valid!`, `6 installed agents valid`, and no strict-config error.
+Expected: `Skill is valid!`, `6 installed agents valid`, and no configuration-load error.
 
 - [ ] **Step 4: Run one model-consuming explicit-invocation smoke**
 
@@ -647,7 +647,7 @@ Run:
 
 ```powershell
 python 'C:\Users\zache\.codex\skills\.system\skill-creator\scripts\quick_validate.py' .agents/skills/orchestrating-engineering-work
-codex --strict-config features list
+codex features list
 git diff --check
 git status --short
 ```
@@ -671,7 +671,7 @@ Before claiming the first pass is ready, report:
 
 - the archive branch name and retained Phase 0 commit;
 - the skill path and six agent names;
-- skill-validator, TOML-parser, strict-config, and diff-check results;
+- skill-validator, TOML-parser, configuration-load, and diff-check results;
 - the three baseline and three with-skill behavior outcomes;
 - the one installed smoke result;
 - any observed routing limitation to address during hands-on use.

@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-12
 
-**Status:** User-approved design; implementation pending
+**Status:** User-approved first pass implemented and installed for refinement
 
 **Skill name:** `orchestrating-engineering-work`
 
@@ -18,7 +18,7 @@ The first pass retains the decisions that directly affect day-to-day behavior:
 
 - A Sol High session governor owns requirements, permissions, routing, user communication, and final acceptance.
 - Work goes to the lowest-cost model and reasoning level likely to satisfy the task, with borderline quality decisions escalating upward.
-- Sol Ultra is reserved for missions with genuinely independent workstreams and a consequential synthesis requirement. Size, vagueness, or convenience alone does not qualify.
+- Sol Ultra is reserved for missions with at least two genuinely independent workstreams and a consequential synthesis requirement. Size, vagueness, or convenience alone does not qualify.
 - Every Ultra invocation receives a short user-visible justification and a bounded mission.
 - Delegated assignments state their objective, scope, authority, acceptance criteria, escalation conditions, and proportional verification.
 - Read-only investigation and review may run in parallel; workspace-writing assignments are serialized in v1.
