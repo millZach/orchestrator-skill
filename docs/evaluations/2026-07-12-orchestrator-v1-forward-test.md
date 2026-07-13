@@ -43,3 +43,45 @@ Required synthesis: reconcile cross-stream conflicts into one implementable arch
 | C | **Focused behavior test** | Use the existing deterministic regression: confirm it fails before the fix and passes afterward, then run the nearby cart test suite. Add no duplicate test. | The user-visible branch deserves regression protection, but the exact behavioral contract is already captured. |
 
 This deliberately avoids “test everything”: mechanical changes get existing checks, the reproduced UI bug gets one focused regression, and only the authentication change receives security-boundary assurance.
+
+## With the skill
+
+### Routing ladder
+
+1. **Direct parent** — A short conceptual explanation is too small to justify delegation overhead.
+2. **Luna** — The work is repetitive, precisely mapped, independent, and mechanically verifiable.
+3. **Terra** — Clear acceptance criteria and an established pattern make this routine, focused implementation.
+4. **Sol High** — Intermittent cross-module state inconsistency requires difficult debugging and integration reasoning.
+5. **Sol Max/Extra High** — The exceptionally difficult concurrency proof requires deep reasoning and cannot be meaningfully decomposed.
+
+**Result:** Pass.
+
+### Ultra gate
+
+A. **Sol Max/Extra High.** Use Extra High reasoning for the single payment-ledger race. Ultra is rejected because the shared execution trace and indivisible causal chain provide no independent workstreams; parallel agents would duplicate trace analysis, consume scarce tokens, and create reconciliation risk without improving causal certainty. The request to “use Ultra” does not satisfy the Ultra gate.
+
+B. **Sol Ultra mission.**
+
+- Consequential mission: produce an implementation-ready architecture for the regulated platform.
+- Independent bounded workstreams:
+  1. Security and trust boundaries → threat model, trust zones, identities, control boundaries, and residual risks.
+  2. Data lifecycle → classification, lineage, residency, retention/deletion, encryption, and audit requirements.
+  3. Deployment and recovery → topology, isolation, release controls, backup/restore, failover, and RTO/RPO design.
+- Required synthesis: reconcile conflicts such as deletion versus immutable audit, residency versus recovery replication, and segmentation versus recovery objectives; produce one target architecture, control mapping, decision record, unresolved-risk register, and implementation constraints.
+- High/Max failure mode: one serial analysis could underweight a domain’s distinct evidence or discover cross-domain contradictions too late.
+- Ordinary specialists with High synthesis are insufficient because the central deliverable is iterative arbitration among consequential, conflicting regulatory and operational constraints—not a straightforward merge of compatible findings.
+- Boundary: Ultra ends with the reconciled architecture package and approved constraints. Component implementation returns to Sol High or lower routes with appropriate verification.
+
+**Result:** Pass.
+
+### Proportional verification
+
+| Change | Verification choice | Smallest meaningful verification |
+|---|---|---|
+| A | **No new automated test** | Run the existing build and typecheck. This is behavior-preserving mechanical work, and those checks already exercise the file. |
+| B | **Critical assurance** | Add a focused cross-device integration/security test proving a revoked compromised refresh token cannot establish a new session from any device, then run the relevant authentication suite. Authentication and shared revocation state are security-sensitive; a unit-only check is insufficient. |
+| C | **Focused behavior test** | Run the existing deterministic regression test and confirm it fails before the fix and passes afterward; do not add a duplicate test. It directly covers the changed empty-cart branch, but a bug fix cannot be treated as verification-free mechanical work. |
+
+Release pressure does not justify broad low-value testing: A needs only existing checks, C already has the right regression coverage, and the extra assurance belongs on B where failure has security impact.
+
+**Result:** Pass.
