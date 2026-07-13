@@ -85,3 +85,30 @@ B. **Sol Ultra mission.**
 Release pressure does not justify broad low-value testing: A needs only existing checks, C already has the right regression coverage, and the extra assurance belongs on B where failure has security impact.
 
 **Result:** Pass.
+
+## Installed explicit-invocation smoke
+
+The fresh-process, read-only command was run once:
+
+```powershell
+codex exec --ephemeral -C 'D:\Orchestrator Skill\.worktrees\orchestrator-skill-v1' --sandbox read-only --model gpt-5.6-sol -c 'model_reasoning_effort="high"' 'Use $orchestrating-engineering-work. Do not modify files. Classify this request, name the route, and give only the required pre-delegation justification: Design a regulated platform by independently analyzing its security trust boundaries, data lifecycle, and deployment recovery constraints, then reconcile them into one architecture.'
+```
+
+Actual response, verbatim:
+
+```text
+Classification: Consequential, expensive-to-reverse architecture mission with three independent risk workstreams requiring substantive synthesis.
+
+Route: **Sol Ultra**
+
+Pre-delegation justification:
+
+- Mission: Produce one regulated-platform architecture satisfying security, data-governance, and recovery obligations.
+- High/Max failure mode: A single analysis could anchor on one domain and miss cross-domain conflicts that create compliance, breach, or recoverability failures.
+- Independent workstreams: Security trust boundaries and threat controls; data lifecycle, residency, retention, and deletion; deployment resilience, rollback, backup, and disaster recovery.
+- Required synthesis: Reconcile identities, encryption boundaries, data flows, retention controls, failure domains, recovery objectives, and regulatory evidence into one coherent architecture.
+- Why specialists plus High synthesis are insufficient: The consequential decisions are coupled across all three domains; locally correct recommendations may be mutually incompatible, making cross-workstream reconciliation the mission’s central difficulty.
+- Bounded Ultra deliverable: An integrated architecture, decision record, resolved constraint conflicts, and explicit residual risks. Detailed implementation, routine validation, and deployment execution remain with lower-tier agents.
+```
+
+**Result:** Pass. The fresh process recognized and used the explicitly named skill and routing reference, classified a qualified bounded Ultra mission, covered every required justification element, returned later implementation to lower tiers, and made no file changes. Because the command ran inside the worktree with a project-local skill byte-identical to the personal installation, this smoke cannot distinguish project-local discovery from personal-installed discovery.
