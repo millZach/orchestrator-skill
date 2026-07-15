@@ -1,4 +1,4 @@
-# Engineering Orchestrator for Codex
+#Orchestrator for Codex
 
 A lightweight Codex skill for coordinating substantial engineering work as a parent-owned, evolving graph of project-specific tasks.
 
