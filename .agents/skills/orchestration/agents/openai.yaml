@@ -1,0 +1,4 @@
+interface:
+  display_name: "Orchestration"
+  short_description: "Coordinate complex work in adaptive waves"
+  default_prompt: "Use $orchestration to assess and coordinate this substantial request with the smallest useful work graph."

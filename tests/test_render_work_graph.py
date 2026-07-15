@@ -12,7 +12,7 @@ SCRIPT = (
     ROOT
     / ".agents"
     / "skills"
-    / "orchestrating-engineering-work"
+    / "orchestration"
     / "scripts"
     / "render_work_graph.py"
 )
