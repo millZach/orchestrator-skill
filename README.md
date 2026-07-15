@@ -7,8 +7,21 @@ V2 replaces the fixed v1 roster and model-tier router with dynamic assignments. 
 - [Skill instructions](.agents/skills/orchestrating-engineering-work/SKILL.md)
 - [V2 design](docs/superpowers/specs/2026-07-14-orchestrating-engineering-work-v2-design.md)
 - [Implementation plan](docs/superpowers/plans/2026-07-14-orchestrating-engineering-work-v2.md)
+- [Interactive v2 usage and configuration guide](docs/orchestrating-engineering-work-v2-guide.html)
 - [Installation and migration](docs/orchestrating-engineering-work-install.md)
 - [Comparative evaluation protocol](docs/evaluations/2026-07-14-orchestrator-v2-evaluation.md)
+
+## Start here
+
+Open the [v2 field guide](docs/orchestrating-engineering-work-v2-guide.html) for a self-contained walkthrough of activation, installation, configuration, prompt recipes, adaptive waves, safe writers, optional visualization, and troubleshooting.
+
+The shortest useful invocation is:
+
+```text
+$orchestrating-engineering-work Assess whether this substantial engineering request needs a coordinated work graph, and use the smallest structure that materially improves the outcome.
+```
+
+Naming the skill requests an assessment; it may correctly stand down and continue with ordinary Codex behavior.
 
 ## What v2 does
 
@@ -30,6 +43,16 @@ Direct tasks, one useful subagent, one explorer followed by parent work, an impl
 Native v2 supplies task-specific prompts but does not claim deterministic per-spawn model, reasoning, or sandbox control. The active runtime supplies the actual execution configuration and permission ceiling.
 
 Assignments may request model-neutral capabilities such as demanding reasoning, low-latency exploration, large-context reading, or read-only behavior. Requested capabilities must remain distinct from runtime settings that Codex can actually observe.
+
+## Configuration at a glance
+
+| Choice | V2 default | Configuration |
+|---|---|---|
+| Invocation | Explicit or narrow implicit discovery | Mention `$orchestrating-engineering-work`; set `policy.allow_implicit_invocation: false` in `agents/openai.yaml` for explicit-only use |
+| Model and effort | Supplied by the active Codex runtime | Configure Codex itself; native v2 does not claim deterministic per-node selection |
+| Shared-checkout writes | One active writer | Use isolated worktrees only for qualified independent nodes with parent-owned integration |
+| HTML work graph | Off | Ask Codex to enable the optional visualization |
+| Persistent workflow state | None | Normal graphs live in plan and conversation state |
 
 ## Optional visualization
 
