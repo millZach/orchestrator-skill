@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "State consistency rollout",
+  "objective": "Trace, repair, and verify a cross-module state consistency defect.",
+  "current_wave": 2,
+  "nodes": [
+    {
+      "id": "trace-state",
+      "label": "Trace state transitions",
+      "status": "completed",
+      "authority": "read",
+      "wave": 1,
+      "assignment": "Identify the inconsistent state boundary and return file evidence.",
+      "acceptance": "The failure path and owning subsystem are supported by repository evidence.",
+      "evidence": [
+        "src/state.ts:42",
+        "src/sync.ts:91"
+      ],
+      "checks": [
+        "Call-path inspection"
+      ],
+      "requested_capabilities": [
+        "large-context reading"
+      ],
+      "observed_runtime": {}
+    },
+    {
+      "id": "repair-transition",
+      "label": "Repair transition ownership",
+      "status": "running",
+      "authority": "write",
+      "wave": 2,
+      "assignment": "Make the smallest coherent repair at the confirmed ownership boundary.",
+      "acceptance": "The reproduced inconsistency is eliminated without changing the public contract.",
+      "branch": "codex/state-repair",
+      "requested_capabilities": [
+        "demanding reasoning"
+      ],
+      "observed_runtime": {
+        "permission_ceiling": "workspace-write"
+      }
+    },
+    {
+      "id": "falsify-recurrence",
+      "label": "Attempt to reproduce stale state",
+      "status": "waiting",
+      "authority": "read",
+      "wave": 3,
+      "assignment": "Attempt to falsify the repair with the original interleaving.",
+      "acceptance": "The original failure cannot be reproduced and adjacent transitions remain valid."
+    },
+    {
+      "id": "generic-review",
+      "label": "Generic review",
+      "status": "superseded",
+      "authority": "read",
+      "wave": 2,
+      "result": "Replaced by a failure-specific verification node."
+    }
+  ],
+  "edges": [
+    {
+      "from": "trace-state",
+      "to": "repair-transition",
+      "type": "evidence"
+    },
+    {
+      "from": "repair-transition",
+      "to": "falsify-recurrence",
+      "type": "verification"
+    }
+  ],
+  "decisions": [
+    "Preserve the public state contract.",
+    "Serialize shared-checkout writes."
+  ],
+  "graph_changes": [
+    "Superseded generic-review after the failure mode became concrete.",
+    "Added falsify-recurrence as the targeted verification node."
+  ]
+}
