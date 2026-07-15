@@ -1,6 +1,6 @@
 # Dynamic Delegation
 
-Generate an agent for a concrete work node, never to fill a permanent role or engineering phase.
+Generate an agent for a concrete work node, never to fill a permanent role or workflow phase.
 
 ## Shape useful nodes
 
@@ -25,7 +25,7 @@ Supply proportional context. Include what is necessary for reliable execution, s
 
 Allow the agent to inspect its permitted project area instead of preloading every file. A straightforward assignment may be two sentences; a risky cross-system assignment may need a detailed contract.
 
-Use a task-derived label when useful, such as `trace-auth-state` or `test-migration-rollback`. Do not label agents as generic explorers, implementers, architects, or reviewers.
+Use a task-derived label when useful, such as `reconcile-policy-evidence` or `test-migration-rollback`. Do not label agents as generic explorers, implementers, architects, or reviewers.
 
 ## Preserve a flat topology
 

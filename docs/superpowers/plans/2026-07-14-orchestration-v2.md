@@ -1,8 +1,8 @@
-# Orchestrating Engineering Work v2 Implementation Plan
+# Orchestration v2 Implementation Plan
 
 **Goal:** Replace the v1 role-and-model router with a lightweight, task-first orchestration skill that uses parent-owned work graphs, dynamic assignments, adaptive waves, safe mutation rules, risk-specific verification, and an optional deterministic HTML graph renderer.
 
-**Source:** [`../specs/2026-07-14-orchestrating-engineering-work-v2-design.md`](../specs/2026-07-14-orchestrating-engineering-work-v2-design.md)
+**Source:** [`../specs/2026-07-14-orchestration-v2-design.md`](../specs/2026-07-14-orchestration-v2-design.md)
 
 ## Scope and decisions
 

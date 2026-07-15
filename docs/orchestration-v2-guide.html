@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A practical guide to installing, configuring, and using the Orchestrating Engineering Work v2 Codex skill.">
-  <title>Engineering Orchestrator v2 — Field Guide</title>
+  <meta name="description" content="A practical guide to installing, configuring, and using the Orchestration v2 Codex skill.">
+  <title>Orchestration v2 — Field Guide</title>
   <style>
     :root {
       color-scheme: dark;
@@ -318,7 +318,7 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="mark" aria-hidden="true">O2</div>
-        <div><strong>Orchestrator</strong><small>v2 field guide</small></div>
+        <div><strong>Orchestration</strong><small>v2 field guide</small></div>
       </div>
       <div class="nav-title">Start</div>
       <nav aria-label="Guide navigation">
@@ -334,16 +334,16 @@
       </nav>
       <div class="sidebar-note">
         <strong>One sentence:</strong><br>
-        Use v2 when several meaningful engineering tasks need coordination—not whenever one subagent might help.
+        Use v2 when several meaningful tasks need coordination—not whenever one subagent might help.
       </div>
     </aside>
 
     <main>
       <div class="content">
         <header class="hero">
-          <div class="eyebrow">Engineering Orchestrator v2</div>
+          <div class="eyebrow">Orchestration v2</div>
           <h1>Coordinate the work, not a roster.</h1>
-          <p>V2 helps Codex turn substantial engineering requests into a small, evolving graph of concrete deliverables. The parent stays responsible for decisions, spawning, synthesis, verification, and your final result.</p>
+          <p>V2 helps Codex turn substantial multi-task requests into a small, evolving graph of concrete deliverables. The parent stays responsible for decisions, spawning, synthesis, verification, and your final result.</p>
           <div class="hero-actions">
             <a class="button" href="#install">Install v2</a>
             <a class="button secondary" href="#use">See prompt recipes</a>
@@ -379,7 +379,7 @@
             <div class="step"><b>3</b><h3>Choose the route</h3><p><span class="yes">Yes</span> build a small graph. <span class="no">No</span> return to ordinary Codex behavior.</p></div>
           </div>
           <div class="grid-2" style="margin-top:16px">
-            <article class="card"><h3>Good candidates</h3><ul><li>Cross-module debugging followed by dependent fixes.</li><li>Migrations with compatibility, rollout, and rollback evidence.</li><li>Architecture work that must reconcile independent constraints.</li><li>Large changes with genuinely independent subsystems.</li></ul></article>
+            <article class="card"><h3>Good candidates</h3><ul><li>Multi-source research followed by dependent recommendations.</li><li>Programs with planning, production, rollout, and review stages.</li><li>Decisions that must reconcile independent constraints.</li><li>Large changes with genuinely independent workstreams.</li></ul></article>
             <article class="card"><h3>Expected stand-downs</h3><ul><li>A task the parent can finish directly.</li><li>One useful subagent or one explorer then parent work.</li><li>One implementation followed by ordinary review.</li><li>A small flat set of checks or repetitive batch edit.</li></ul></article>
           </div>
         </section>
@@ -394,8 +394,8 @@
           </div>
           <div class="codebox">
             <header><span>PowerShell · fresh install from the repository root</span><button class="copy" type="button">Copy</button></header>
-            <pre><code>$source = ".agents\skills\orchestrating-engineering-work"
-$destination = "$HOME\.agents\skills\orchestrating-engineering-work"
+            <pre><code>$source = ".agents\skills\orchestration"
+$destination = "$HOME\.agents\skills\orchestration"
 if (Test-Path -LiteralPath $destination) {
     throw "Compare or back up the existing skill before replacing it."
 }
@@ -406,8 +406,8 @@ python "$HOME\.codex\skills\.system\skill-creator\scripts\quick_validate.py" $de
           </div>
           <div class="codebox">
             <header><span>Bash · fresh install from the repository root</span><button class="copy" type="button">Copy</button></header>
-            <pre><code>source_dir=".agents/skills/orchestrating-engineering-work"
-destination="$HOME/.agents/skills/orchestrating-engineering-work"
+            <pre><code>source_dir=".agents/skills/orchestration"
+destination="$HOME/.agents/skills/orchestration"
 [ ! -e "$destination" ] || { echo "Compare or back up the existing skill first." &gt;&amp;2; exit 1; }
 mkdir -p "$(dirname "$destination")"
 cp -R "$source_dir" "$destination"</code></pre>
@@ -422,7 +422,7 @@ cp -R "$source_dir" "$destination"</code></pre>
           <table class="config-table">
             <thead><tr><th>Choice</th><th>Default</th><th>How to change it</th></tr></thead>
             <tbody>
-              <tr><td>Explicit use</td><td>Always available through <code>$orchestrating-engineering-work</code>.</td><td>Mention the skill in your prompt and describe the engineering outcome.</td></tr>
+              <tr><td>Explicit use</td><td>Always available through <code>$orchestration</code>.</td><td>Mention the skill in your prompt and describe the outcome you need.</td></tr>
               <tr><td>Implicit discovery</td><td>Allowed. Metadata is intentionally narrow.</td><td>Set <code>policy.allow_implicit_invocation: false</code> in <code>agents/openai.yaml</code> to make the skill explicit-only.</td></tr>
               <tr><td>Graph detail</td><td>Only enough state to coordinate the task.</td><td>Ask for a concise or detailed ledger. Do not require ceremony that adds no value.</td></tr>
               <tr><td>HTML graph</td><td>Off. Normal use creates no graph files.</td><td>Ask Codex to enable the optional HTML work graph and link it in updates.</td></tr>
@@ -433,9 +433,9 @@ cp -R "$source_dir" "$destination"</code></pre>
           <div class="codebox">
             <header><span>Optional · make the skill explicit-only</span><button class="copy" type="button">Copy</button></header>
             <pre><code>interface:
-  display_name: "Engineering Work Orchestrator"
-  short_description: "Coordinate complex engineering work in adaptive waves"
-  default_prompt: "Use $orchestrating-engineering-work to assess and coordinate this substantial engineering request with the smallest useful work graph."
+  display_name: "Orchestration"
+  short_description: "Coordinate complex work in adaptive waves"
+  default_prompt: "Use $orchestration to assess and coordinate this substantial request with the smallest useful work graph."
 
 policy:
   allow_implicit_invocation: false</code></pre>
@@ -451,20 +451,20 @@ policy:
           <h2>State the outcome; let v2 assess the coordination shape.</h2>
           <div class="grid-2">
             <article class="card accent-green">
-              <h3>General implementation</h3>
-              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestrating-engineering-work Plan and implement this cross-module change. Keep the work graph proportional, preserve unrelated edits, and verify the integrated behavior.</code></pre></div>
+              <h3>Multi-part delivery</h3>
+              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestration Plan and execute this multi-part launch. Keep the work graph proportional, preserve settled decisions, and verify the integrated outcome.</code></pre></div>
             </article>
             <article class="card accent-blue">
-              <h3>Evidence-first debugging</h3>
-              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestrating-engineering-work Diagnose this intermittent state defect. Prioritize evidence that could invalidate the initial theory, then create dependent fix work only after integrating the trace.</code></pre></div>
+              <h3>Evidence-first analysis</h3>
+              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestration Reconcile these conflicting reports. Prioritize evidence that could invalidate the initial theory, then create dependent recommendation work only after integrating the findings.</code></pre></div>
             </article>
             <article class="card accent-violet">
               <h3>Migration planning</h3>
-              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestrating-engineering-work Design and execute this migration in dependency-aware waves. Keep compatibility, rollout, rollback, and data-integrity decisions visible.</code></pre></div>
+              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestration Design and execute this migration in dependency-aware waves. Keep compatibility, rollout, rollback, and data-integrity decisions visible.</code></pre></div>
             </article>
             <article class="card accent-amber">
               <h3>Ask it to stand down</h3>
-              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestrating-engineering-work Assess this request first. If coordination overhead is not justified, say so briefly and continue with ordinary parent behavior.</code></pre></div>
+              <div class="codebox"><header><span>Prompt</span><button class="copy" type="button">Copy</button></header><pre><code>$orchestration Assess this request first. If coordination overhead is not justified, say so briefly and continue with ordinary parent behavior.</code></pre></div>
             </article>
           </div>
           <div class="callout warning" style="margin-top:16px">
@@ -501,7 +501,7 @@ policy:
           <p class="section-lede">Ask Codex to enable visualization. It should keep ephemeral JSON as the source of truth and rerender after meaningful parent-observed events.</p>
           <div class="codebox">
             <header><span>Renderer command</span><button class="copy" type="button">Copy</button></header>
-            <pre><code>python .agents/skills/orchestrating-engineering-work/scripts/render_work_graph.py graph.json work-graph.html</code></pre>
+            <pre><code>python .agents/skills/orchestration/scripts/render_work_graph.py graph.json work-graph.html</code></pre>
           </div>
           <div class="grid-2">
             <article class="card"><h3>Useful details</h3><ul><li>Node status, authority, wave, and ownership.</li><li>Dependency, evidence, integration, and verification edges.</li><li>Acceptance, checks, evidence, result, and graph changes.</li><li>Requested capabilities separated from observed runtime.</li></ul></article>
@@ -512,11 +512,11 @@ policy:
         <section id="troubleshooting">
           <div class="kicker">09 · Troubleshooting</div>
           <h2>Know what “working” looks like.</h2>
-          <details><summary>The skill did not activate.</summary><p>That may be correct. Direct tasks and one-subagent workflows should stand down. For a substantial request, mention <code>$orchestrating-engineering-work</code> explicitly and ask for an orchestration assessment.</p></details>
-          <details><summary>The skill does not appear in Codex.</summary><p>Confirm the directory is named <code>orchestrating-engineering-work</code>, validate its <code>SKILL.md</code>, and start a new Codex task after installation.</p></details>
+          <details><summary>The skill did not activate.</summary><p>That may be correct. Direct tasks and one-subagent workflows should stand down. For a substantial request, mention <code>$orchestration</code> explicitly and ask for an orchestration assessment.</p></details>
+          <details><summary>The skill does not appear in Codex.</summary><p>Confirm the directory is named <code>orchestration</code>, validate its <code>SKILL.md</code>, and start a new Codex task after installation.</p></details>
           <details><summary>It created too many agents or too much ceremony.</summary><p>Ask the parent to merge overlapping nodes, keep only work with an independently useful deliverable, and stop when more delegation would add marginal value.</p></details>
           <details><summary>It reported a child model or sandbox without evidence.</summary><p>Treat that as a defect. Native v2 may request capabilities but must not claim exact runtime settings unless the active surface exposes admissible evidence.</p></details>
-          <details><summary>I want no automatic discovery.</summary><p>Add <code>policy.allow_implicit_invocation: false</code> to the personal skill’s <code>agents/openai.yaml</code>. You can still invoke it with <code>$orchestrating-engineering-work</code>.</p></details>
+          <details><summary>I want no automatic discovery.</summary><p>Add <code>policy.allow_implicit_invocation: false</code> to the personal skill’s <code>agents/openai.yaml</code>. You can still invoke it with <code>$orchestration</code>.</p></details>
         </section>
 
         <section id="quick-check">
@@ -524,7 +524,7 @@ policy:
           <h2>Your first test request.</h2>
           <div class="codebox">
             <header><span>Copy into a fresh Codex task</span><button class="copy" type="button">Copy</button></header>
-            <pre><code>$orchestrating-engineering-work Assess this request before acting. If it qualifies, show me the smallest useful initial work graph, its dependencies, write mode, and completion criteria. If it does not qualify, stand down briefly and continue normally.</code></pre>
+            <pre><code>$orchestration Assess this request before acting. If it qualifies, show me the smallest useful initial work graph, its dependencies, write mode, and completion criteria. If it does not qualify, stand down briefly and continue normally.</code></pre>
           </div>
           <ul class="checklist">
             <li>The assessment explains why coordination is or is not useful.</li>
@@ -536,7 +536,7 @@ policy:
         </section>
 
         <footer>
-          Engineering Orchestrator v2 · Task-first coordination for native Codex subagents · This guide is self-contained and works offline.
+          Orchestration v2 · Task-first coordination for native Codex subagents · This guide is self-contained and works offline.
         </footer>
       </div>
     </main>

@@ -1,9 +1,9 @@
 ---
-name: orchestrating-engineering-work
-description: Coordinate substantial engineering design, planning, implementation, debugging, refactoring, migration, or review that contains multiple interacting work packages, dependencies, parallel evidence branches, or successive evidence-driven waves. Do not use for a task the parent can complete directly, one useful subagent, one explorer followed by parent work, one implementation plus ordinary review, a small flat set of checks, repetitive batch work, or any request where coordination overhead exceeds its value.
+name: orchestration
+description: Coordinate substantial planning, research, analysis, implementation, operations, migration, review, or other complex work that contains multiple interacting work packages, dependencies, parallel evidence branches, or successive evidence-driven waves. Do not use for a task the parent can complete directly, one useful subagent, one explorer followed by parent work, one producer plus ordinary review, a small flat set of checks, repetitive batch work, or any request where coordination overhead exceeds its value.
 ---
 
-# Orchestrating Engineering Work
+# Orchestration
 
 Coordinate project-specific work packages while keeping decisions, spawning, integration, verification, and user communication with the parent. Use the minimum structure that materially improves coordination, safety, or confidence.
 
@@ -34,7 +34,7 @@ Give the user a concise initial ledger: why orchestration qualifies, the main wo
 1. Prioritize ready work that can invalidate assumptions, unblock downstream nodes, reduce expensive risk, or benefit from independent execution.
 2. Delegate only nodes for which context isolation, parallel evidence, or focused ownership is useful. Read [dynamic delegation](references/dynamic-delegation.md) before assigning a node.
 3. Create every agent directly from the parent. Keep the topology flat; do not authorize generated agents to spawn descendants or create sibling work.
-4. Wait for the evidence required by the current wave. Inspect returned artifacts, diffs, checks, and actual workspace state instead of trusting summaries alone.
+4. Wait for the evidence required by the current wave. Inspect returned artifacts, checks, and actual state instead of trusting summaries alone.
 5. Integrate accepted results. Add, remove, split, merge, or supersede nodes when evidence changes the plan.
 6. Report material outcomes, graph changes, blockers, and why another wave remains useful.
 7. Stop when acceptance criteria are satisfied and more delegation would add only marginal value.

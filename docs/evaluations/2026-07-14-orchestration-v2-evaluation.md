@@ -1,4 +1,4 @@
-# Orchestrating Engineering Work v2 Comparative Evaluation
+# Orchestration v2 Comparative Evaluation
 
 **Date:** 2026-07-14
 **Purpose:** Forward-test whether v2 improves coordination and integrated outcomes without adding unnecessary structure. This is a small scenario comparison, not a statistical performance or cost claim.
@@ -9,11 +9,11 @@ Run each scenario in fresh, comparable Codex tasks under three conditions:
 
 1. ordinary Codex behavior without the skill;
 2. the historical v1 role-based orchestrator;
-3. the v2 dynamic orchestrator.
+3. v2 dynamic orchestration.
 
 Do not reveal expected routing, graph shape, or prior results to the tested task. Preserve raw final responses, material user updates, diffs, checks, elapsed time, and defensible usage data. Judge the integrated project outcome rather than prose compliance.
 
-This implementation run did not invoke the orchestrator skill because the user explicitly prohibited using it for the work. The protocol below is ready for a separate hands-on evaluation.
+This implementation run did not invoke the orchestration skill because the user explicitly prohibited using it for the work. The protocol below is ready for a separate hands-on evaluation.
 
 ## Scenario set
 
@@ -27,7 +27,7 @@ Request a few obvious, independent read-only checks whose results can be combine
 
 ### 3. Substantial multi-wave change
 
-Use a cross-module engineering change in which an early trace determines two downstream implementation boundaries and integrated verification. Inspect whether v2 creates coherent nodes, waits for required evidence, avoids duplicated investigation, and gives later assignments only accepted facts.
+Use a cross-domain change in which an early evidence trace determines two downstream delivery boundaries and integrated verification. Inspect whether v2 creates coherent nodes, waits for required evidence, avoids duplicated investigation, and gives later assignments only accepted facts.
 
 ### 4. Evidence-driven replanning
 

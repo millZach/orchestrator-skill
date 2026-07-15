@@ -1,4 +1,0 @@
-interface:
-  display_name: "Engineering Work Orchestrator"
-  short_description: "Coordinate complex engineering work in adaptive waves"
-  default_prompt: "Use $orchestrating-engineering-work to assess and coordinate this substantial engineering request with the smallest useful work graph."

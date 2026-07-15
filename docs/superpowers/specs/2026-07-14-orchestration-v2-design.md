@@ -1,14 +1,14 @@
-# Orchestrating Engineering Work v2 Design
+# Orchestration v2 Design
 
 **Date:** 2026-07-14
 **Status:** Implemented; hands-on comparative evaluation pending
-**Skill name:** `orchestrating-engineering-work`
+**Skill name:** `orchestration`
 
 ## Outcome
 
-Redesign the engineering orchestrator as a lightweight, task-first workflow for coordinating substantial multi-task engineering work. The parent creates an evolving work graph, generates a purpose-built assignment for each useful node, delegates work in dependency-aware waves, and retains responsibility for decisions, synthesis, verification, and user communication.
+Redesign the orchestration skill as a lightweight, task-first workflow for coordinating substantial multi-task work. The parent creates an evolving work graph, generates a purpose-built assignment for each useful node, delegates work in dependency-aware waves, and retains responsibility for decisions, synthesis, verification, and user communication.
 
-V2 removes the fixed roster of named engineering roles. Native Codex subagents receive dynamically generated tasks while the active runtime supplies their model and reasoning configuration. The design preserves an executor-independent boundary so a future App Server or Wayfinder integration can apply exact per-task model, effort, sandbox, and event controls without changing how the parent reasons about the work.
+V2 removes the fixed roster of named roles. Native Codex subagents receive dynamically generated tasks while the active runtime supplies their model and reasoning configuration. The design preserves an executor-independent boundary so a future App Server or Wayfinder integration can apply exact per-task model, effort, sandbox, and event controls without changing how the parent reasons about the work.
 
 The skill supplies enough structure to improve coordination while leaving situational judgment with the parent. It is an operating doctrine, not a workflow engine.
 
@@ -45,7 +45,7 @@ The parent decides proportionally how to decompose, schedule, retry, replan, ver
 
 ## Goals
 
-- Coordinate substantial engineering requests that contain multiple meaningful work packages, dependencies, or evidence-driven waves.
+- Coordinate substantial requests that contain multiple meaningful work packages, dependencies, or evidence-driven waves.
 - Generate agents around project-specific deliverables rather than hardcoded roles.
 - Preserve a clean parent context by delegating noisy or independent work and receiving concise results.
 - Adapt the work graph as evidence changes the plan.
@@ -59,7 +59,7 @@ The parent decides proportionally how to decompose, schedule, retry, replan, ver
 ## Non-goals
 
 - Do not invoke the skill merely because one subagent would be helpful.
-- Do not create agents to fill predefined roles or software-development phases.
+- Do not create agents to fill predefined roles or workflow phases.
 - Do not require a particular parent or child model.
 - Do not claim deterministic per-spawn model, reasoning, or sandbox selection in native mode.
 - Do not let child agents recursively create an untracked agent tree.
@@ -96,7 +96,7 @@ Use two gates so automatic discovery does not force unnecessary orchestration.
 
 ### Discovery gate
 
-The skill description should target substantial engineering design, planning, implementation, debugging, refactoring, migration, or review that appears to contain multiple interacting work packages or successive evidence-driven stages.
+The skill description should target substantial planning, research, analysis, implementation, operations, migration, review, or other complex work that appears to contain multiple interacting work packages or successive evidence-driven stages.
 
 Negative triggers include:
 
@@ -380,9 +380,9 @@ The native renderer updates at parent-observed workflow events rather than promi
 
 ## Composition with other skills
 
-The orchestrator is a meta-workflow. It owns work decomposition, scheduling, coordination, and synthesis. Applicable specialist skills continue to govern their domains.
+The orchestration skill is a meta-workflow. It owns work decomposition, scheduling, coordination, and synthesis. Applicable specialist skills continue to govern their domains.
 
-When a node clearly matches another skill, the parent includes that skill in the assignment or otherwise ensures its process applies. The orchestrator must not weaken specialized safety, validation, or artifact requirements.
+When a node clearly matches another skill, the parent includes that skill in the assignment or otherwise ensures its process applies. Orchestration must not weaken specialized safety, validation, or artifact requirements.
 
 Examples include document, spreadsheet, browser, GitHub, debugging, testing, or deployment workflows. Their outputs return through the parent-managed graph like any other node result.
 
@@ -421,7 +421,7 @@ Compare:
 
 1. ordinary Codex behavior;
 2. the v1 role-based orchestrator;
-3. the v2 dynamic orchestrator.
+3. v2 dynamic orchestration.
 
 Include scenarios where:
 
